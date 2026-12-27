@@ -1,0 +1,20 @@
+# 运行时数据库与备份（含敏感业务数据，绝不入库）
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/*.bak_*
+data/*.log
+data/*.log.*
+data/*.pid
+data/*.json
+data/*.lock
+
+__pycache__/
+*.pyc
+
+# 密钥与私密凭据（绝不入库）
+.env
+collector/credentials.json
+collector/salespeople.json
+collector/fm_login_profile/
+collector/outbox/

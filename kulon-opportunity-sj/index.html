@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KULON 商机管理</title>
+<link rel="stylesheet" href="styles.css?v=80">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">K</div>
+      <div class="brand-text">
+        <b>KULON</b>
+        <span>商机管理</span>
+      </div>
+    </div>
+    <nav id="nav" class="nav"></nav>
+    <div class="side-foot">
+      <div class="ver">v1.0 · 内嵌 KULONTOOL</div>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="topbar-brand"><i>K</i><span>KULON</span></div>
+      <div class="crumb">
+        <h1 id="pageTitle">客户管理</h1>
+        <span id="pageSub"></span>
+        <span id="roleBadge" class="role-badge">组长 · 全组</span>
+      </div>
+      <div class="top-actions">
+        <div class="top-modules" id="moduleSwitch"></div>
+        <button class="reset-top" id="refreshBtn" title="重新加载客户与商机数据">刷新页面数据</button>
+        <div class="avatar" id="avatar">—</div>
+      </div>
+    </header>
+
+    <main id="view" class="view"></main>
+  </div>
+</div>
+
+<div id="mask" class="mask"></div>
+<aside id="drawer" class="drawer"></aside>
+<div id="modalRoot"></div>
+<div id="toast" class="toast"></div>
+
+<script src="data.js?v=25"></script>
+<script src="api.js?v=23"></script>
+<script src="app.js?v=104"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

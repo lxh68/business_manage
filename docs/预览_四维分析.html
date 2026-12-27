@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KULON · 四维沟通分析预览</title>
+<style>
+  :root{
+    --bg:#F3F7F5; --card:#FFFFFF; --ink:#123F33; --ink2:#3E554B;
+    --muted:#7C8F87; --line:#E2EBE7; --brand:#0E7A5F; --brand2:#0B6B51;
+    --soft:#F7FBF9; --amber:#B8791A; --amberbg:#FFF8EC;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Microsoft YaHei","PingFang SC","Segoe UI",Arial,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .page{max-width:980px;margin:0 auto;padding:34px 20px 80px}
+  .crumb{font-size:12px;color:var(--muted);margin-bottom:14px;letter-spacing:.3px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:18px}
+  .page-head h1{font-size:20px;margin:0 0 6px}
+  .page-head p{margin:0;font-size:12.5px;color:var(--muted)}
+  .filter{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{font-size:12px;color:var(--ink2);background:#fff;border:1px solid var(--line);
+    border-radius:999px;padding:7px 13px}
+  .chip.on{border-color:#BFDCCF;background:#EAF5F0;color:var(--brand2);font-weight:600}
+
+  .card{
+    position:relative;background:var(--card);border:1px solid var(--line);
+    border-radius:14px;padding:20px 22px;box-shadow:0 8px 24px rgba(18,63,51,.06);
+  }
+  .card + .card{margin-top:14px}
+  .snail{
+    position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;
+    border:1px solid #CDE5DA;background:#F1FAF6;cursor:pointer;font-size:19px;
+    display:flex;align-items:center;justify-content:center;transition:.18s;
+  }
+  .snail:hover{transform:translateY(-1px) scale(1.05);background:#E6F6EF;border-color:#9FD2BE}
+  .snail::after{
+    content:"AI 分析";position:absolute;top:42px;right:0;white-space:nowrap;
+    font-size:10px;color:var(--muted);opacity:0;transition:.18s;
+  }
+  .snail:hover::after{opacity:1}
+  .card-title{display:flex;align-items:center;gap:9px;font-size:15.5px;font-weight:700;padding-right:52px}
+  .tag{font-size:10.5px;font-weight:600;border-radius:5px;padding:3px 8px;background:#EAF5F0;color:var(--brand2)}
+  .tag.won{background:#E8F6EF;color:#0B7A52}
+  .card-meta{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;font-size:12px;color:var(--muted)}
+  .card-meta b{color:var(--ink2);font-weight:600}
+  .hint{margin-top:18px;font-size:12.5px;color:var(--muted);text-align:center}
+
+  .overlay{
+    position:fixed;inset:0;background:rgba(15,38,31,.46);backdrop-filter:blur(2px);
+    display:none;align-items:flex-start;justify-content:center;padding:36px 18px;z-index:50;
+    overflow:auto;
+  }
+  .overlay.on{display:flex}
+  .modal{
+    width:100%;max-width:880px;background:#fff;border-radius:16px;overflow:hidden;
+    box-shadow:0 30px 70px rgba(9,32,25,.28);animation:pop .18s ease-out;
+  }
+  @keyframes pop{from{transform:translateY(10px);opacity:.6}to{transform:none;opacity:1}}
+  .modal-head{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:18px 22px;border-bottom:1px solid var(--line);background:var(--soft);
+  }
+  .modal-head .left{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .modal-head b{font-size:16px}
+  .badge{font-size:10.5px;color:#8A5A15;background:var(--amberbg);border:1px solid #F0DFC2;
+    border-radius:999px;padding:3px 9px;font-weight:600}
+  .close{border:none;background:transparent;font-size:24px;line-height:1;color:#7C8F87;cursor:pointer;padding:2px 6px}
+  .close:hover{color:var(--ink)}
+  .modal-sub{padding:12px 22px;font-size:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+  .modal-sub b{color:var(--ink2);font-weight:600}
+  .modal-body{padding:20px 22px 8px}
+
+  .dim{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:#fff}
+  .dim + .dim{margin-top:12px}
+  .dim-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .dim-ico{width:30px;height:30px;border-radius:9px;background:#EDF7F2;display:flex;align-items:center;justify-content:center;font-size:15px}
+  .dim-head h3{margin:0;font-size:14px}
+  .dim-head span{margin-left:auto;font-size:10.5px;color:var(--muted);background:#F6F9F7;
+    border:1px solid var(--line);border-radius:999px;padding:3px 9px}
+  .dim p{margin:0 0 10px;font-size:12.5px;line-height:1.85;color:var(--ink2)}
+  .label{font-size:11px;font-weight:700;color:var(--brand2);margin:10px 0 6px;letter-spacing:.3px}
+  .quote{
+    border-left:3px solid #BFDCCF;background:var(--soft);border-radius:0 8px 8px 0;
+    padding:8px 11px;font-size:12px;line-height:1.75;color:#4A6258;margin-bottom:7px;
+  }
+  .quote em{font-style:normal;color:var(--muted);font-size:10.5px;margin-right:8px}
+  .tips{margin:0;padding-left:17px;font-size:12.5px;line-height:1.9;color:var(--ink2)}
+  .tips li::marker{color:#9FC9B8}
+
+  .summary{margin-top:16px;border:1px solid #DCEBE4;background:#F7FBF9;border-radius:12px;padding:15px 17px}
+  .summary h3{margin:0 0 8px;font-size:13.5px;color:var(--brand2)}
+  .summary p{margin:0;font-size:12.5px;line-height:1.85;color:var(--ink2)}
+  .priority{margin-top:12px;border:1px solid #F0DFC2;background:var(--amberbg);border-radius:12px;padding:14px 17px}
+  .priority h3{margin:0 0 8px;font-size:13px;color:#8A5A15}
+  .priority ol{margin:0;padding-left:18px;font-size:12.5px;line-height:1.9;color:#6F5A2E}
+
+  .modal-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 22px 18px;border-top:1px solid var(--line);margin-top:16px;
+  }
+  .modal-foot span{font-size:11px;color:var(--muted)}
+  .btn{border:1px solid #CDE5DA;background:#fff;color:var(--brand2);border-radius:8px;
+    padding:8px 14px;font-size:12px;cursor:pointer;font-weight:600}
+  .btn:hover{background:#F1FAF6}
+  .btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn.primary:hover{background:var(--brand2)}
+
+  @media (max-width:640px){
+    .page{padding:20px 12px 60px}
+    .modal-head,.modal-sub,.modal-body,.modal-foot{padding-left:15px;padding-right:15px}
+    .card-meta{gap:10px}
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="crumb">商机跟进 / 个人商机</div>
+  <div class="page-head">
+    <div>
+      <h1>商机跟进</h1>
+      <p>管理员视角预览 · 蜗牛图标仅管理员可见</p>
+    </div>
+    <div class="filter">
+      <span class="chip">全部</span>
+      <span class="chip on">近三个月</span>
+      <span class="chip">客户付款</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <button class="snail" id="openBtn" title="AI 沟通质量分析（仅管理员）">🐌</button>
+    <div class="card-title">
+      DEMO 巴西 Solaris Energia
+      <span class="tag won">客户付款</span>
+    </div>
+    <div class="card-meta">
+      <span>负责人：<b>何萱</b></span>
+      <span>商机金额：<b>¥ 216,000</b></span>
+      <span>更新时间：<b>2026-12-07</b></span>
+      <span>成交周期：<b>第 3 天 / 3 天</b></span>
+    </div>
+  </div>
+
+  <p class="hint">点击右上角蜗牛图标，查看四维 AI 分析弹窗</p>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="AI 沟通质量分析">
+    <div class="modal-head">
+      <div class="left">
+        <b>AI 沟通质量分析</b>
+        <span class="badge">仅管理员可见</span>
+      </div>
+      <button class="close" id="closeBtn" aria-label="关闭">×</button>
+    </div>
+    <div class="modal-sub">
+      客户：<b>DEMO 巴西 Solaris Energia</b> · 负责人：<b>何萱</b> ·
+      分析范围：<b>最近 60 条消息 / 3 封邮件</b> · 生成时间：<b>2026-12-07 14:32</b>
+    </div>
+
+    <div class="modal-body">
+      <div class="dim">
+        <div class="dim-head">
+          <div class="dim-ico">🎯</div>
+          <h3>专业性</h3>
+          <span>基于聊天内容</span>
+        </div>
+        <p>型号和参数回答准确，能根据客户用途给出替代型号；报价包含数量阶梯和币种，付款方式说明清楚。交期只给了“尽快”，没有具体天数，认证要求也未主动确认。</p>
+        <div class="label">原文证据</div>
+        <div class="quote"><em>客户 12-03 10:12</em>“Need 500 pcs LRS-350-24, what's your best price?”</div>
+        <div class="quote"><em>业务员 12-03 10:26</em>“500 pcs 单价 8.6 元，交期 15 天，可替 LRS-350-24 同规格。” </div>
+        <div class="label">改进建议</div>
+        <ul class="tips">
+          <li>报价时补充具体交期天数，而不是“尽快”。</li>
+          <li>主动确认客户需要的认证（CE / UL）和输入电压范围。</li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head">
+          <div class="dim-ico">🤝</div>
+          <h3>友好性</h3>
+          <span>基于聊天内容</span>
+        </div>
+        <p>称呼、问候和结束语完整，语气耐心；客户催货时先安抚情绪，再给出处理动作，没有出现过度催促或冷淡回复。</p>
+        <div class="label">原文证据</div>
+        <div class="quote"><em>业务员 12-04 09:08</em>“Good morning Carlos，理解您这边的交期压力，我今天先帮您确认生产排期，下午 3 点前回复您。”</div>
+        <div class="quote"><em>客户 12-04 09:20</em>“Thanks, appreciate your quick support.”</div>
+        <div class="label">改进建议</div>
+        <ul class="tips">
+          <li>保持当前语气和响应方式，客户反馈积极。</li>
+          <li>节日或客户当地重要节点可以主动问候，增强关系。</li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head">
+          <div class="dim-ico">⏱️</div>
+          <h3>及时性</h3>
+          <span>按消息时间计算</span>
+        </div>
+        <p>大部分咨询在 30 分钟内回复；有一次客户连续发来 3 条消息，间隔约 5 小时才回复，属于可提升项。报价单和 PI 都在承诺时间内发出。</p>
+        <div class="label">原文证据</div>
+        <div class="quote"><em>客户 12-04 11:02 / 11:05 / 11:07</em>连续询问付款账号、交期和收货地址。</div>
+        <div class="quote"><em>业务员 12-04 16:12</em>统一回复并补充了付款水单要求。</div>
+        <div class="label">改进建议</div>
+        <ul class="tips">
+          <li>客户连发多条时，先回一句“收到，正在确认”，避免对方等待焦虑。</li>
+          <li>涉及付款、账号等敏感信息，优先在 1 小时内回复。</li>
+        </ul>
+      </div>
+
+      <div class="dim">
+        <div class="dim-head">
+          <div class="dim-ico">💬</div>
+          <h3>客户反馈</h3>
+          <span>基于客户回复</span>
+        </div>
+        <p>客户主动补充数量、索要 PI、确认付款方式，属于明显的正向推进信号；付款后没有再次确认收货地址和发票信息，存在后续沟通缺口。</p>
+        <div class="label">原文证据</div>
+        <div class="quote"><em>客户 12-05 15:40</em>“Please send PI, we will arrange payment this week.”</div>
+        <div class="quote"><em>客户 12-06 10:18</em>“Payment done, please check the slip.”</div>
+        <div class="label">改进建议</div>
+        <ul class="tips">
+          <li>付款后主动确认收货地址、联系人和发票抬头。</li>
+          <li>发货后 3 天内跟进一次物流和签收情况。</li>
+        </ul>
+      </div>
+
+      <div class="summary">
+        <h3>综合结论</h3>
+        <p>该业务员产品知识扎实、沟通态度友好，客户正向反馈明显，整体跟进质量较好。主要提升点在响应时效和成交后的收尾动作：客户连发消息时应先简短回应，付款后要补齐收货与发票信息，避免留下售后隐患。</p>
+      </div>
+
+      <div class="priority">
+        <h3>优先改进项</h3>
+        <ol>
+          <li>客户连续提问时，先回一句“收到，正在确认”，再逐条答复。</li>
+          <li>报价必须写清具体交期天数和认证要求。</li>
+          <li>付款完成后 24 小时内确认收货地址、联系人和发票信息。</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="modal-foot">
+      <span>AI 分析仅供参考，不作为考核唯一依据</span>
+      <div>
+        <button class="btn" id="closeBtn2">关闭</button>
+        <button class="btn primary" id="reloadBtn">重新分析</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  var overlay = document.getElementById('overlay');
+  function openModal(){ overlay.classList.add('on'); document.body.style.overflow='hidden'; }
+  function closeModal(){ overlay.classList.remove('on'); document.body.style.overflow=''; }
+  document.getElementById('openBtn').addEventListener('click', openModal);
+  document.getElementById('closeBtn').addEventListener('click', closeModal);
+  document.getElementById('closeBtn2').addEventListener('click', closeModal);
+  document.getElementById('reloadBtn').addEventListener('click', function(){
+    var btn = this;
+    btn.disabled = true;
+    btn.textContent = '分析中…';
+    setTimeout(function(){ btn.disabled = false; btn.textContent = '重新分析'; }, 1200);
+  });
+  overlay.addEventListener('click', function(e){ if (e.target === overlay) closeModal(); });
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
+</script>
+</body>
+</html>

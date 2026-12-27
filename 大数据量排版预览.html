@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>商机跟进 · 大数据量排版预览</title>
+<style>
+  :root{--green:#0F3B33;--green-2:#16A06A;--green-3:#E9F4EE;--ink:#123F33;--muted:#8A9A93;--line:#E2EBE7;--amber:#E67E22;--red:#C0392B}
+  *{box-sizing:border-box}
+  body{margin:0;background:#F6FAF7;color:var(--ink);font-family:"Microsoft YaHei",-apple-system,sans-serif;font-size:13px}
+  .wrap{max-width:1240px;margin:0 auto;padding:20px 22px 60px}
+  .demo-bar{position:sticky;top:0;z-index:20;background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:flex;align-items:center;gap:12px;margin-bottom:16px;box-shadow:0 2px 8px rgba(16,60,45,.05)}
+  .demo-bar b{font-size:13px}
+  .demo-bar span{font-size:11.5px;color:var(--muted)}
+  .demo-bar .sp{margin-left:auto;display:flex;gap:8px}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:6px;height:28px;padding:0 12px;font-size:12px;cursor:pointer;color:var(--ink);display:inline-flex;align-items:center;gap:5px}
+  .btn.primary{background:var(--green-2);border-color:var(--green-2);color:#fff}
+  .btn.sm{height:24px;padding:0 8px;font-size:11px;border-radius:4px}
+  .btn.danger{color:var(--red);border-color:#EBCFCB}
+  .btn.warn{color:var(--amber);border-color:#F0DCC6}
+  h2.sec{font-size:14px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+  h2.sec em{font-style:normal;font-size:11.5px;color:var(--muted);font-weight:400}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:12px}
+  .page-head .desc{font-size:11.5px;color:var(--muted)}
+  .page-head h1{font-size:17px;margin:4px 0 0}
+  .page-actions{display:flex;align-items:center;gap:8px}
+  .summary{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:12px}
+  .summary span{background:#fff;border:1px solid var(--line);border-radius:8px;padding:5px 11px;font-size:11.5px;color:#5E7A70}
+  .summary b{color:var(--green-2);font-size:13px;margin-right:3px}
+
+  /* 待审批卡片 */
+  .detail-card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+  .detail-card h4{margin:0;font-size:13px;display:flex;align-items:center;gap:8px}
+  .tag{font-size:10.5px;border-radius:9px;padding:0 7px;border:1px solid var(--line);background:#F1F6F3;color:#5E7A70}
+  .tag.amber{background:#FDF3E7;border-color:#F3E0C9;color:#B9711C}
+  .pending-card{margin-bottom:14px}
+  .pending-card-head{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+  .pending-card-head h4{display:flex;align-items:center;gap:8px}
+  .pending-toggle{font-size:11.5px;color:var(--muted)}
+  .pending-chip{font-style:normal;font-size:10.5px;font-weight:400;color:#5E7A70;background:#F1F6F3;border:1px solid var(--line);border-radius:9px;padding:1px 7px}
+  .pending-section{margin-top:12px}
+  .pending-section + .pending-section{border-top:1px dashed var(--line);padding-top:10px}
+  .pending-title{display:flex;align-items:center;gap:8px;margin:0 0 8px}
+  .pending-title b{font-size:12.5px}
+  .pending-title .pending-desc{font-style:normal;font-size:11px;color:var(--muted)}
+  .clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
+  .clist .fitem{border:1px solid #E2EBE7;border-radius:9px;padding:12px 13px 11px;background:#fff;min-height:120px;display:flex;flex-direction:column}
+  .clist .fitem .fops{margin-top:auto;padding-top:9px}
+  .fitem-title{display:flex;align-items:center;gap:6px;margin-bottom:4px;flex-wrap:wrap}
+  .fitem-title b{font-size:12px}
+  .owner-inline{font-style:normal;font-size:10.5px;color:#5E7A70;background:#EEF5F1;border-radius:4px;padding:1px 5px}
+  .fmeta{font-size:10.5px;color:#7C8F87;margin-top:3px;line-height:1.5}
+  .fops{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .fops .btn{margin-top:0}
+
+  /* 团队看板 */
+  .flow-rail{display:grid;grid-template-columns:repeat(5,minmax(140px,1fr));gap:12px;margin-bottom:14px}
+  .rail-item{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 8px;display:flex;align-items:center;justify-content:center;gap:6px;font-size:11.5px}
+  .rail-item em{font-style:normal;font-size:10px;color:#5E7A70;background:#EEF5F1;border:1px solid var(--line);border-radius:9px;padding:0 6px}
+  .flow{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:12px;position:relative;padding-top:4px}
+  .flow:before{content:'';position:absolute;top:15px;left:7%;right:7%;height:2px;background:#DCE7E2;z-index:0}
+  .flow-col{position:relative;min-width:0}
+  .flow-head{display:flex;align-items:center;gap:6px;padding-bottom:11px;width:100%;text-align:left;border:0;background:none;cursor:pointer;position:relative;z-index:1}
+  .fdot{width:12px;height:12px;border-radius:50%;background:#0E7A63;border:2px solid #fff;box-shadow:0 0 0 2px #CFE3DA}
+  .flow-head b{font-size:12px}
+  .flow-head em{font-style:normal;font-size:10px;color:#5E7A70;background:#EEF5F1;border:1px solid var(--line);border-radius:9px;padding:0 6px}
+  .flow-more{margin-left:auto;font-size:9.5px;color:#9AA9A3}
+  .flow-items{display:flex;flex-direction:column;gap:2px;max-height:520px;overflow-y:auto;padding-right:3px;border:1px solid #EDF3F0;border-radius:8px;background:#FCFEFD;padding:6px}
+  .ficard{border-bottom:1px solid #E6EEE9;padding:7px 3px 9px;cursor:pointer}
+  .ficard:hover{background:#F7FBF9}
+  .ficard:last-child{border-bottom:none}
+  .ficard b{font-size:11.5px;line-height:1.4;display:block}
+  .odays{font-size:10px;color:var(--amber);margin-top:3px;display:inline-block}
+  .odays.ok{color:var(--green-2)}
+  .oring{width:40px;height:40px;flex:none;position:relative;display:flex;align-items:center;justify-content:center}
+  .oring svg{position:absolute;inset:0}
+  .oring-txt{position:relative;text-align:center;font-size:9.5px;line-height:1.1;color:#5E7A70}
+  .oring-txt b{font-size:12px;color:var(--ink);display:block}
+  .ficard-top{display:flex;justify-content:space-between;gap:6px;align-items:flex-start}
+
+  .note-box{background:#F7FBF9;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:11.5px;color:#5E7A70;line-height:1.8}
+  .note-box b{color:var(--ink)}
+  .anno{border-left:3px solid var(--green-2);background:#F4FAF7;padding:9px 12px;font-size:11.5px;color:#5E7A70;line-height:1.8;border-radius:0 6px 6px 0;margin-top:12px}
+  .anno b{color:var(--ink)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="demo-bar">
+    <b>排版预览（模拟大数据量）</b>
+    <span>待审批：转入 9 · 推进 6&nbsp;｜&nbsp;团队商机：26 个商机分布在 5 个阶段</span>
+    <div class="sp">
+      <button class="btn" id="btnCollapse">折叠待审批</button>
+      <button class="btn primary" id="btnExpand">展开待审批</button>
+    </div>
+  </div>
+
+  <div class="page-head">
+    <div>
+      <div class="desc">团队商机：汇总全部组员的各阶段商机</div>
+      <h1>商机跟进 · 团队商机</h1>
+    </div>
+    <div class="page-actions">
+      <button class="btn sm">团队商机</button>
+      <button class="btn sm">个人商机</button>
+      <select style="height:28px;border:1px solid var(--line);border-radius:6px;font-size:12px;padding:0 8px"><option>全部业务员</option><option>沙鑫</option><option>张尹伊</option></select>
+    </div>
+  </div>
+
+  <h2 class="sec">① 待审批商机 <em>—— 折叠态（默认）只占一行高度</em></h2>
+  <div class="detail-card pending-card" id="pendingCard">
+    <div class="pending-card-head" id="pendingHead">
+      <h4>待审批商机 <span class="tag amber">15</span>
+        <span class="pending-chip">转入 9</span>
+        <span class="pending-chip">推进 6</span>
+      </h4>
+      <span class="pending-toggle" id="pendingToggle">展开 ▼</span>
+    </div>
+    <div class="pending-card-body" id="pendingBody" style="display:none">
+      <div class="pending-section">
+        <div class="pending-title"><b>商机转入审批</b><span class="tag amber">9</span>
+          <em class="pending-desc">组员转入 / 新建商机，审批通过后开始生命周期</em></div>
+        <div class="clist" id="transferList"></div>
+      </div>
+      <div class="pending-section">
+        <div class="pending-title"><b>商机推进审批</b><span class="tag amber">6</span>
+          <em class="pending-desc">组员申请推进阶段，审批通过后进入下一阶段</em></div>
+        <div class="clist" id="advanceList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="anno" id="annoPending">
+    <b>数据变多时的排版规则：</b>展开后每个审批卡片按 <b>270px 最小宽度自动换行</b>，一行能放 3~4 张，往下继续排列；
+    板块之间用虚线分隔，两个板块都会自动增高，不会互相挤压。整块随页面滚动，不再单独滚动。
+  </div>
+
+  <h2 class="sec">② 团队商机看板 <em>—— 5 个阶段列固定，列内各自滚动</em></h2>
+  <div class="summary">
+    <span><b>26</b>商机</span><span><b>21</b>推进中</span><span><b>3</b>已成交</span>
+    <span><b>2</b>逾期预警</span><span><b>2</b>维护池</span>
+  </div>
+
+  <div class="flow-rail" id="rail"></div>
+  <div class="flow" id="flow"></div>
+
+  <div class="anno">
+    <b>数据变多时的排版规则：</b>5 个阶段列<b>宽度固定均分</b>，不会因为某个阶段商机多就把其他列挤窄；
+    每列内部高度封顶（约 520px）并<b>独立滚动</b>，列头始终可见；卡片在列内纵向堆叠、不并排。
+    所以「需求讨论 12 个」也只影响这一列的滚动条，其他阶段列不受影响。
+  </div>
+
+  <h2 class="sec">③ 两种方案对比</h2>
+  <div class="note-box">
+    <b>当前方案（列内滚动）：</b>5 列并排，适合横向对比阶段分布；某阶段特别多时需要单独滚动该列。<br>
+    <b>可选方案（整页滚动）：</b>5 列等高、随页面整体滚动，浏览更连贯；但列多时横向空间仍受限。<br>
+    <b>可选方案（阶段折叠）：</b>每个阶段做成可折叠分组，一次只看一个阶段，卡片可以铺满整宽；适合单阶段商机特别多（比如 50 个以上）的场景。<br><br>
+    建议：<b>默认保持现状</b>；如果某阶段经常超过 30 个商机，我再加「阶段折叠/展开」作为切换项。
+  </div>
+
+</div>
+
+<script>
+  var transferData = [
+    ['Germanledtech GmbH','张尹伊','需求讨论',7,'B'],['Visionoutdoorlighting Co.','张尹伊','需求讨论',7,'B'],
+    ['Asematic Ltd.','杨辰颢','报价方案',30,'A'],['阿三大苏打有限公司','杨辰颢','需求讨论',7,'C'],
+    ['Nordlicht Automatisierung','沙鑫','需求讨论',3,'B'],['Krones Automation','沙鑫','需求讨论',7,'B'],
+    ['Lumina Lighting AB','张尹伊','PI制作',15,'A'],['Bayern SchaltSysteme','杨辰颢','报价方案',30,'B'],
+    ['Milano Power Srl','沙鑫','需求讨论',7,'C']
+  ];
+  var advanceData = [
+    ['Zhou客户付款','杨辰颢','客户付款','录入订单'],['Yang报价方案','杨辰颢','报价方案','PI制作'],
+    ['Helios Automation','沙鑫','需求讨论','报价方案'],['Danfoss Power','沙鑫','报价方案','PI制作'],
+    ['Iberia Iluminación','张尹伊','PI制作','客户付款'],['Wien Medizintechnik','张尹伊','需求讨论','报价方案']
+  ];
+  var flowData = {
+    '需求讨论':[['Germanledtech GmbH','张尹伊',2,7],['Visionoutdoorlighting Co.','张尹伊',4,7],['阿三大苏打有限公司','杨辰颢',1,7],
+      ['Nordlicht Automatisierung','沙鑫',6,3],['Krones Automation','沙鑫',2,7],['Milano Power Srl','沙鑫',12,7],
+      ['Wien Medizintechnik','张尹伊',5,7],['Helios Automation','沙鑫',9,7],['Oslo Automation AS','杨辰颢',3,7],
+      ['Hamburg Antriebstechnik','沙鑫',1,3],['Lyon Automatisme','张尹伊',7,7],['Bergen Marine Electric','杨辰颢',4,7]],
+    '报价方案':[['Asematic Ltd.','杨辰颢',12,30],['Bayern SchaltSysteme','杨辰颢',20,30],['Danfoss Power','沙鑫',8,30],
+      ['Nordic Panel AB','张尹伊',15,30],['Athens Display Tech','沙鑫',25,30],['Tallinn Lighting OÜ','杨辰颢',31,30],
+      ['Rotterdam Power Systems','张尹伊',6,30],['LAPP Automaatio','沙鑫',18,30]],
+    'PI制作':[['Lumina Lighting AB','张尹伊',9,15],['Siemens Solution Partner','沙鑫',4,15],['Iberia Iluminación','张尹伊',14,15]],
+    '客户付款':[['Zhou客户付款','杨辰颢',20,15],['Osram Digital','沙鑫',7,15],['PT Sinar Elektrik','张尹伊',2,15]],
+    '录入订单':[['Rittal Partner Nord','沙鑫',40,60],['Vacon Drives','张尹伊',50,60],['Voltaic Systems GmbH','杨辰颢',30,60]]
+  };
+
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+  document.getElementById('transferList').innerHTML = transferData.map(function(d){
+    return '<div class="fitem"><div class="fitem-title"><b>'+esc(d[0])+'</b>'+
+      '<em class="owner-inline">'+esc(d[1])+'</em><span class="tag amber">待审批</span></div>'+
+      '<div class="fmeta">提交阶段：'+esc(d[2])+' · 生命周期 '+d[3]+' 天 · AI 评级 '+d[4]+'</div>'+
+      '<div class="fmeta">商机说明：客户已确认采购需求，需报价跟进</div>'+
+      '<div class="fops"><button class="btn sm primary">审批通过</button><button class="btn sm danger">驳回</button></div></div>';
+  }).join('');
+
+  document.getElementById('advanceList').innerHTML = advanceData.map(function(d){
+    return '<div class="fitem"><div class="fitem-title"><b>'+esc(d[0])+'</b>'+
+      '<em class="owner-inline">'+esc(d[1])+'</em><span class="tag amber">待审批</span></div>'+
+      '<div class="fmeta">'+esc(d[2])+' &gt;&gt;&gt; '+esc(d[3])+' · 生命周期 15 天</div>'+
+      '<div class="fmeta">申请原因：本阶段资料齐备，客户确认继续推进</div>'+
+      '<div class="fops"><button class="btn sm primary">审批通过</button><button class="btn sm danger">驳回</button></div></div>';
+  }).join('');
+
+  var stages = ['需求讨论','报价方案','PI制作','客户付款','录入订单'];
+  document.getElementById('rail').innerHTML = stages.map(function(s){
+    return '<div class="rail-item"><b>'+s+'</b><em>'+flowData[s].length+'</em></div>';
+  }).join('');
+
+  document.getElementById('flow').innerHTML = stages.map(function(s){
+    var cards = flowData[s].map(function(d){
+      var over = d[2] > d[3];
+      var pct = Math.min(100, Math.round(d[2]/d[3]*100));
+      var c = 2*Math.PI*14, off = c*(1-pct/100);
+      return '<div class="ficard"><div class="ficard-top"><div><b>'+esc(d[0])+'</b>'+
+        '<div class="fmeta">'+esc(d[1])+'</div></div>'+
+        '<div class="oring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14" fill="none" stroke="#E6EEEA" stroke-width="4"/>'+
+        '<circle cx="18" cy="18" r="14" fill="none" stroke="'+(over?'#E67E22':'#0E7A5F')+'" stroke-width="4" stroke-linecap="round" '+
+        'stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+off.toFixed(1)+'" transform="rotate(-90 18 18)"/></svg>'+
+        '<div class="oring-txt"><b>'+d[2]+'</b>/'+d[3]+'天</div></div></div>'+
+        '<div class="odays'+(over?'':' ok')+'">'+(over?'逾期 '+(d[2]-d[3])+' 天':'未逾期')+'</div></div>';
+    }).join('');
+    return '<div class="flow-col"><button class="flow-head"><i class="fdot"></i><b>'+s+'</b>'+
+      '<em>'+flowData[s].length+'</em><span class="flow-more">全部 ›</span></button>'+
+      '<div class="flow-items">'+cards+'</div></div>';
+  }).join('');
+
+  var body = document.getElementById('pendingBody');
+  var tg = document.getElementById('pendingToggle');
+  function setOpen(open){
+    body.style.display = open ? 'block' : 'none';
+    tg.textContent = open ? '收起 ▲' : '展开 ▼';
+    document.getElementById('annoPending').style.display = open ? 'block' : 'none';
+  }
+  document.getElementById('pendingHead').onclick = function(){ setOpen(body.style.display === 'none'); };
+  document.getElementById('btnExpand').onclick = function(){ setOpen(true); };
+  document.getElementById('btnCollapse').onclick = function(){ setOpen(false); };
+  setOpen(false);
+</script>
+</body>
+</html>

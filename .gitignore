@@ -1,0 +1,41 @@
+# ===== 运行时环境（可重建，不上传） =====
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# ===== 运行时数据库与备份（含敏感业务数据，绝不入库） =====
+server/data/*.db
+server/data/*.db-wal
+server/data/*.db-shm
+server/data/*.bak_*
+server/data/*.log
+server/data/*.log.*
+server/data/*.pid
+server/data/*.lock
+server/data/*.json
+
+# ===== 密钥与私密凭据（绝不入库） =====
+server/.env
+**/credentials.json
+**/salespeople.json
+server/collector/salespeople.json
+
+# ===== 证书、令牌、导出数据（敏感，不上传） =====
+*.pem
+kulon-pilot-ca.pem
+server/data/kulontool_token.json
+server/data/fumeng_token.json
+/*.csv
+
+# ===== Chrome 登录缓存与发件箱缓存 =====
+server/collector/fm_login_profile/
+server/collector/outbox/
+孚盟对接/**/outbox/
+孚盟对接/**/fumeng_mail.db
+孚盟对接/**/order.json
+
+# ===== 工具临时目录 =====
+.screenshots/
+_handover_tmp/
+.trae-html-share-packages/
